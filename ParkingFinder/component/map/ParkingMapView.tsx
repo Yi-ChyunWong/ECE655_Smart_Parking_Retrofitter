@@ -3,8 +3,6 @@ import MapView, { Marker } from 'react-native-maps';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-
-
 interface ParkingMapViewProps {
     startingLat: number;
     startingLon: number;
@@ -21,7 +19,7 @@ export default function ParkingMapView({ startingLat, startingLon, onMarkerPress
             <MapView
                 ref={mapRef}
                 style={styles.map}
-                initialRegion={{
+                region={{
                     latitude: startingLat,
                     longitude: startingLon,
                     latitudeDelta: 0.015,
