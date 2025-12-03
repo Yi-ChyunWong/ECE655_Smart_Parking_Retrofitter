@@ -1,20 +1,70 @@
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { StyleSheet } from "react-native";
+import { Pressable, StyleSheet, View, Text } from "react-native";
 import ParkingMapView from "@/component/map/ParkingMapView";
-import { useContext, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { LocationContext } from "@/context/LocationContext";
 import MapView from "react-native-maps";
 import ParkingLotInfo from "@/utils/ParkingLotInfo";
+import { useParkingLotContext } from "@/context/ParkingLotContext";
+import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
+import { useSelectedParkingLot } from "@/context/SelectedParkingLotContext";
+import MapBottomSheet, { MapBottomSheetRef } from "@/component/bottomsheet/MapBottomSheet";
+import { getDistanceInMiles, sortParkingLotsByDistance } from "@/utils/SortParkingLotByDistance";
+import ParkingLotCard from "@/component/search/ParkingLotCard";
+import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
+import BottomSheetParkingLotDetails from "@/component/bottomsheet/BottomSheetParkingLotDetails";
 
 export default function HomePage() {
     const { currLat, currLon } = useContext(LocationContext);
+    const { lots } = useParkingLotContext();
     const mapRef = useRef<MapView>(null!);
-    const parkingLots: ParkingLotInfo[] = [];
-    const [selectedParkingLot, setSelectedParkingLot] = useState<ParkingLotInfo | null>(null);
+    const bottomSheetRef = useRef<MapBottomSheetRef>(null);
+    const { selectedParkingLot, setSelectedParkingLot } = useSelectedParkingLot();
+    const [bottomSheetIndex, setBottomSheetIndex] = useState(0);
+
+    const sortedLots = sortParkingLotsByDistance(lots, currLat, currLon);
+    const withDistance = sortedLots.map(lot => ({
+        parkingLot: lot,
+        distance: getDistanceInMiles(currLat, currLon, lot.latitude, lot.longitude),
+    }));
+
+    const handleRecenterMap = () => {
+        mapRef.current?.animateToRegion({
+            latitude: currLat - 0.001,
+            longitude: currLon,
+            latitudeDelta: 0.015,
+            longitudeDelta: 0.015,
+        });
+        setSelectedParkingLot(null);
+        bottomSheetRef.current?.snapToIndex(1);
+    };
 
     const handleMarkerPress = (lot: ParkingLotInfo) => {
         console.log("Marker pressed:", lot.name);
+        bottomSheetRef.current?.snapToIndex(1);
+        mapRef.current?.animateToRegion({
+            latitude: lot.latitude - 0.001,
+            longitude: lot.longitude,
+            latitudeDelta: 0.005,
+            longitudeDelta: 0.005,
+        });
     };
+    
+    const handleSnapChange = (index: number) => {
+        console.log("Bottom sheet snapped to index:", index);
+        setBottomSheetIndex(index);
+    };
+
+    useEffect(() => {
+        if (selectedParkingLot) {
+            handleMarkerPress(selectedParkingLot);
+        }
+    }, [selectedParkingLot]);
+
+    useEffect(() => {
+        bottomSheetRef.current?.snapToIndex(1);
+    }, [selectedParkingLot]);
     
     return (
         <GestureHandlerRootView style={styles.overlayContainer}>
@@ -22,11 +72,61 @@ export default function HomePage() {
                 startingLat={currLat} 
                 startingLon={currLon} 
                 mapRef={mapRef} 
-                onMarkerPress={handleMarkerPress} 
-                parkingLots={parkingLots} 
+                onMarkerPress={(lot) => setSelectedParkingLot(lot)} 
+                parkingLots={lots} 
                 selectedParkingLot={selectedParkingLot}
             >
+                <View style={styles.navContainer}>
+                    <Pressable style={styles.navButton} onPress={() => { router.push("/search"); }}>
+                        <Ionicons name="search" size={30} color="black" />
+                    </Pressable>
+                    <Pressable style={styles.navButton} onPress={() => { handleRecenterMap(); }}>
+                        <Ionicons name="navigate-outline" size={30} color="black" />
+                    </Pressable>
+                </View>
+                
             </ParkingMapView>
+            <MapBottomSheet
+                ref={bottomSheetRef}
+                onSnapChange={handleSnapChange}
+                showDetails={selectedParkingLot !== null}
+            >
+                {!selectedParkingLot && (
+                    <>
+                        <Text style={styles.nearbyLots}>
+                            Nearby Parking Lots
+                        </Text>
+                        <BottomSheetScrollView 
+                            style={{ marginTop: 45 }}
+                            showsVerticalScrollIndicator={false}
+                        >
+                            {withDistance.map(({ parkingLot, distance }) => (
+                                <ParkingLotCard
+                                    key={parkingLot.id}
+                                    parkingLot={parkingLot}
+                                    distance={distance}
+                                    onPress={() => setSelectedParkingLot(parkingLot)}
+                                />
+                            ))}
+                        </BottomSheetScrollView>
+                        <View style={{ height: 30 }} />
+                    </>
+                )}
+                {selectedParkingLot && (
+                    <>
+                        <Pressable
+                            onPress={() => setSelectedParkingLot(null)}
+                            style={styles.closeButton}
+                        >
+                            <Ionicons name="close-circle" size={30} color="black" />
+                        </Pressable>
+                        <BottomSheetParkingLotDetails
+                            parkingLot={selectedParkingLot}
+                            distance={getDistanceInMiles(currLat, currLon, selectedParkingLot.latitude, selectedParkingLot.longitude)}
+                        />
+                    </>
+                )}
+            </MapBottomSheet>
         </GestureHandlerRootView>
     );
 }
@@ -37,4 +137,31 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
     pointerEvents: "box-none",
   },
+  navContainer: {
+        position: "absolute",
+        right: 12,          
+        top: 50,            
+        alignItems: "flex-end",
+  },
+  navButton: {
+    backgroundColor: "white",
+    padding: 8,
+    borderRadius: 50,
+    elevation: 3,   
+    shadowColor: "#000", 
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    marginTop: 10,
+  },
+    nearbyLots: {
+        fontSize: 20,
+        fontWeight: "600",
+        color: "black",
+    },
+    closeButton: {
+        position: "absolute",
+        top: 0,
+        right: 0,
+        zIndex: 10,
+    },
 });

@@ -1,5 +1,6 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import ParkingLotInfo from "@/utils/ParkingLotInfo";
+import { getParkingLotsAll } from "@/storage/ParkingLotsAsyncStore";
 
 interface ParkingLotContextType {
     lots: ParkingLotInfo[];
@@ -11,6 +12,15 @@ export const ParkingLotContext = createContext<ParkingLotContextType | undefined
 
 export function ParkingLotProvider({ children }: { children: React.ReactNode }) {
     const [lots, setLots] = useState<ParkingLotInfo[]>([]);
+
+    useEffect(() => {
+        const fetchLots = async () => {
+            const savedLots = await getParkingLotsAll();
+            setLots(savedLots);
+        }
+        fetchLots();
+    }, []);
+
     const getLotById = (id: string) => {
         return lots.find(lot => lot.id === id);
     }

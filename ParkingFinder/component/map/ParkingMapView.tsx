@@ -1,5 +1,5 @@
 import ParkingLotInfo from '@/utils/ParkingLotInfo';
-import MapView, { Marker } from 'react-native-maps';
+import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -19,8 +19,9 @@ export default function ParkingMapView({ startingLat, startingLon, onMarkerPress
             <MapView
                 ref={mapRef}
                 style={styles.map}
-                region={{
-                    latitude: startingLat,
+                provider={PROVIDER_GOOGLE}
+                initialRegion={{
+                    latitude: startingLat - 0.001,
                     longitude: startingLon,
                     latitudeDelta: 0.015,
                     longitudeDelta: 0.015,
@@ -31,9 +32,8 @@ export default function ParkingMapView({ startingLat, startingLon, onMarkerPress
                     <Marker
                         key={lot.id}
                         coordinate={{ latitude: lot.latitude, longitude: lot.longitude }}
-                        title={lot.name}
                         onPress={() => onMarkerPress?.(lot)}
-                        pinColor={selectedParkingLot?.id === lot.id ? 'blue' : 'red'}
+                        pinColor={selectedParkingLot?.id === lot.id ? 'transparent' : '#0042BF'}
                     />
                 ))}
             </MapView>
@@ -56,11 +56,10 @@ const styles = StyleSheet.create({
   overlay: {
     ...StyleSheet.absoluteFillObject,
     justifyContent: 'flex-start',
-    alignItems: 'center',
     pointerEvents: 'box-none',
   },
   children: {
-    backgroundColor: 'white',
+    backgroundColor: 'transparent',
     paddingHorizontal: 12,
   },
 });

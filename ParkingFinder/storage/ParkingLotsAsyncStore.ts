@@ -48,3 +48,15 @@ export const addParkingLot = async (lot: ParkingLotInfo) => {
         await refreshParkingLots(updatedLots);
     }
 };
+
+export const removeParkingLotAll = async () => {
+    try {
+        await AsyncStorage.removeItem('parkingLots');
+    } catch (error) {
+        console.error("Error removing parking lots:", error);
+    }
+};
+
+// export async function updateParkingLot(updatedLot: ParkingLotInfo) {
+//     const json = await AsyncStorage.getItem('parkingLots');
+//     const all: ParkingLotInfo[] = json ? JSON.parse(json) : [];

@@ -5,6 +5,7 @@ export default interface ParkingLotInfo {
     state: string;
     country: string;
     address: string;
+    zipcode: string;
     latitude: number;
     longitude: number;
     capacity: number;
