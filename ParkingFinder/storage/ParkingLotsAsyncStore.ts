@@ -57,6 +57,36 @@ export const removeParkingLotAll = async () => {
     }
 };
 
-// export async function updateParkingLot(updatedLot: ParkingLotInfo) {
-//     const json = await AsyncStorage.getItem('parkingLots');
-//     const all: ParkingLotInfo[] = json ? JSON.parse(json) : [];
+export async function updateParkingLot(id: string): Promise<ParkingLotInfo | null> {
+    try {
+        const url = `http://3.151.51.243:5000/parking/latest?id=${id}`;
+        const latest = await (await fetch(url)).json();
+        console.log("Latest data fetched for lot", id, ":", latest);
+
+        const json = await AsyncStorage.getItem("parkingLots");
+        const lots: ParkingLotInfo[] = json ? JSON.parse(json) : [];
+
+        const existing = lots.find(l => l.id === id);
+        if (!existing) return null;
+
+        const hasValidData =
+            typeof latest.vehicles === "number" &&
+            typeof latest.vacancies === "number";
+
+        const updatedLot: ParkingLotInfo = hasValidData ? {
+            ...existing,
+            vehicles: latest.vehicles,
+            vacancies: latest.vacancies,
+        } : existing;
+
+        const updatedLots = lots.map(l =>
+            l.id === id ? updatedLot : l
+        );
+
+        await AsyncStorage.setItem("parkingLots", JSON.stringify(updatedLots));
+        return updatedLot;
+    } catch (error) {
+        console.error("Failed to update lot:", error);
+        return null;
+    }
+};

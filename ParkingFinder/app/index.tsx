@@ -14,6 +14,7 @@ import { getDistanceInMiles, sortParkingLotsByDistance } from "@/utils/SortParki
 import ParkingLotCard from "@/component/search/ParkingLotCard";
 import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import BottomSheetParkingLotDetails from "@/component/bottomsheet/BottomSheetParkingLotDetails";
+import { updateParkingLot } from "@/storage/ParkingLotsAsyncStore";
 
 export default function HomePage() {
     const { currLat, currLon } = useContext(LocationContext);
@@ -40,8 +41,14 @@ export default function HomePage() {
         bottomSheetRef.current?.snapToIndex(1);
     };
 
-    const handleMarkerPress = (lot: ParkingLotInfo) => {
+    const handleParkingLotPress = async (lot: ParkingLotInfo) => {
         console.log("Marker pressed:", lot.name);
+        const updated = await updateParkingLot(lot.id);
+        if (updated) {
+            setSelectedParkingLot(updated);
+        } else {
+            setSelectedParkingLot(lot);
+        }
         bottomSheetRef.current?.snapToIndex(1);
         mapRef.current?.animateToRegion({
             latitude: lot.latitude - 0.001,
@@ -57,12 +64,6 @@ export default function HomePage() {
     };
 
     useEffect(() => {
-        if (selectedParkingLot) {
-            handleMarkerPress(selectedParkingLot);
-        }
-    }, [selectedParkingLot]);
-
-    useEffect(() => {
         bottomSheetRef.current?.snapToIndex(1);
     }, [selectedParkingLot]);
     
@@ -72,7 +73,7 @@ export default function HomePage() {
                 startingLat={currLat} 
                 startingLon={currLon} 
                 mapRef={mapRef} 
-                onMarkerPress={(lot) => setSelectedParkingLot(lot)} 
+                onMarkerPress={handleParkingLotPress} 
                 parkingLots={lots} 
                 selectedParkingLot={selectedParkingLot}
             >
@@ -105,7 +106,7 @@ export default function HomePage() {
                                     key={parkingLot.id}
                                     parkingLot={parkingLot}
                                     distance={distance}
-                                    onPress={() => setSelectedParkingLot(parkingLot)}
+                                    onPress={() => handleParkingLotPress(parkingLot)}
                                 />
                             ))}
                         </BottomSheetScrollView>

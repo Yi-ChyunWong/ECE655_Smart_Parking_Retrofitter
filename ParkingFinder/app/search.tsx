@@ -9,6 +9,7 @@ import { sortParkingLotsByDistance, getDistanceInMiles } from "@/utils/SortParki
 import ParkingLotCard from "@/component/search/ParkingLotCard";
 import ParkingLotInfo from "@/utils/ParkingLotInfo";
 import { useSelectedParkingLot } from "@/context/SelectedParkingLotContext";
+import { updateParkingLot } from "@/storage/ParkingLotsAsyncStore";
 
 export default function SearchPage() {
     const [searchText, setSearchText] = useState("");
@@ -30,9 +31,14 @@ export default function SearchPage() {
         distance: getDistanceInMiles(currLat, currLon, lot.latitude, lot.longitude)
     }));
 
-    const handleCardPress = (lot: ParkingLotInfo) => {
+    const handleCardPress = async (lot: ParkingLotInfo) => {
         console.log("Card pressed:", lot.name);
-        setSelectedParkingLot(lot);
+        const updated = await updateParkingLot(lot.id);
+        if (updated) {
+            setSelectedParkingLot(updated);
+        } else {
+            setSelectedParkingLot(lot); 
+        }
         router.back();
     };
 
