@@ -1,7 +1,8 @@
 import ParkingLotInfo from "@/utils/ParkingLotInfo";
 import { Ionicons } from "@expo/vector-icons";
-import { useState, useEffect } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useState, useEffect, useRef } from "react";
+import { updateParkingLot } from "@/storage/ParkingLotsAsyncStore";
+import { Pressable, StyleSheet, Text, View, Image, ActivityIndicator, ScrollView } from "react-native";
 import { WebView } from "react-native-webview";
 
 interface BottomSheetParkingLotDetailsProps {
@@ -30,6 +31,22 @@ export default function BottomSheetParkingLotDetails({
 }: BottomSheetParkingLotDetailsProps) {
     const [streamAvailable, setStreamAvailable] = useState(true);
 
+    // Image fetching state for "Show Live Photo" + Refresh
+    const [imageUrl, setImageUrl] = useState<string | null>(null);
+    const [loadingImage, setLoadingImage] = useState(false);
+    const [imageError, setImageError] = useState<string | null>(null);
+    const mountedRef = useRef(true);
+
+    // Local copy of dynamic counts so UI updates immediately after refresh
+    const [localVacancies, setLocalVacancies] = useState<number>(parkingLot.vacancies);
+    const [localVehicles, setLocalVehicles] = useState<number>(parkingLot.vehicles ?? 0);
+
+    useEffect(() => {
+        // keep local values in sync when parkingLot prop changes
+        setLocalVacancies(parkingLot.vacancies);
+        setLocalVehicles(parkingLot.vehicles ?? 0);
+    }, [parkingLot.vacancies, parkingLot.vehicles]);
+
     useEffect(() => {
         const checkStream = async () => {
             try {
@@ -49,8 +66,63 @@ export default function BottomSheetParkingLotDetails({
         if (showImage) checkStream();
     }, [parkingLot.id, showImage]);
 
+    useEffect(() => {
+        return () => {
+            mountedRef.current = false;
+        };
+    }, []);
+
+    const fetchImageFromPage = async () => {
+        if (loadingImage) return;
+        setImageError(null);
+        setLoadingImage(true);
+        try {
+            const id = parkingLot.id ?? parkingLot.name ?? "Han";
+            const pageUrl = `http://3.151.51.243:5000/parking/image_page/${encodeURIComponent(id)}`;
+            const res = await fetch(pageUrl);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const text = await res.text();
+            const match = text.match(/<img\s+[^>]*src=(['"])(.*?)\1/i);
+                if (match && match[2]) {
+                const src = match[2];
+                const absolute = src.startsWith("http") ? src : new URL(src, pageUrl).toString();
+                // Append cache-busting param so refresh actually reloads the image
+                let finalUrl = absolute;
+                try {
+                    const u = new URL(absolute);
+                    u.searchParams.set("cb", String(Date.now()));
+                    finalUrl = u.toString();
+                } catch {
+                    finalUrl = `${absolute}?cb=${Date.now()}`;
+                }
+
+                if (mountedRef.current) {
+                    setImageUrl(finalUrl);
+
+                    // Also call the details endpoint to refresh counts (vehicles/vacancies)
+                    try {
+                        // fire-and-forget update; await to get updated values for immediate UI update
+                        const updated = await updateParkingLot(parkingLot.id ?? parkingLot.name ?? "Han");
+                        if (updated && mountedRef.current) {
+                            setLocalVacancies(updated.vacancies);
+                            setLocalVehicles(updated.vehicles ?? 0);
+                        }
+                    } catch (e) {
+                        // ignore here, updateParkingLot logs its own errors
+                    }
+                }
+            } else {
+                if (mountedRef.current) setImageError("No <img> found in page");
+            }
+        } catch (err: any) {
+            if (mountedRef.current) setImageError(String(err));
+        } finally {
+            if (mountedRef.current) setLoadingImage(false);
+        }
+    };
+
     return (
-        <>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 30 }}>
             <Text style={styles.title}>{parkingLot.name}</Text>
             <Text style={styles.distance}>
                 {distance.toFixed(1)} mi · {parkingLot.city}
@@ -76,10 +148,31 @@ export default function BottomSheetParkingLotDetails({
             )}
 
             {!showImage && (
-                <Pressable onPress={handleDetailsPress} style={styles.detailsButton}>
-                    <Ionicons name="information-circle-outline" size={24} color="#004a52" />
-                    <Text style={styles.detailsText}>View Details</Text>
-                </Pressable>
+                <>
+                    {imageUrl ? (
+                        <View style={styles.imageWrapper}>
+                            <Image source={{ uri: imageUrl }} style={styles.lotImage} />
+                            <Pressable onPress={fetchImageFromPage} style={styles.refreshButton}>
+                                {loadingImage ? (
+                                    <ActivityIndicator color="#ffffff" />
+                                ) : (
+                                    <Text style={styles.refreshText}>Refresh Image</Text>
+                                )}
+                            </Pressable>
+                        </View>
+                    ) : (
+                        <Pressable onPress={fetchImageFromPage} style={styles.detailsButton}>
+                            {loadingImage ? (
+                                <ActivityIndicator color="#004a52" style={{ marginRight: 8 }} />
+                            ) : (
+                                <Ionicons name="information-circle-outline" size={24} color="#004a52" />
+                            )}
+                            <Text style={styles.detailsText}>{loadingImage ? "Loading..." : "Show Live Photo"}</Text>
+                        </Pressable>
+                    )}
+
+                    {imageError ? <Text style={styles.imageError}>{imageError}</Text> : null}
+                </>
             )}
 
             <InfoRow
@@ -94,7 +187,7 @@ export default function BottomSheetParkingLotDetails({
                 icon="pin-outline"
                 value={`${parkingLot.latitude.toFixed(4)}, ${parkingLot.longitude.toFixed(4)}`}
             />
-        </>
+        </ScrollView>
     );
 }
 
@@ -110,12 +203,11 @@ const styles = StyleSheet.create({
         color: "gray"
     },
     webviewContainer: {
-        height: 300,
+        height: 220,
         width: "100%",
         borderRadius: 12,
         overflow: "hidden",
-        marginTop: 50,
-        marginBottom: 50
+        marginVertical: 12
     },
     fallbackContainer: {
         flex: 1,
@@ -161,5 +253,37 @@ const styles = StyleSheet.create({
     },
     infoIcon: {
         marginRight: 15
+    }
+
+    ,imageWrapper: {
+        marginHorizontal: 10,
+        marginTop: 20,
+        borderRadius: 12,
+        overflow: "hidden",
+        backgroundColor: "#000",
+        alignItems: "center"
+    },
+    lotImage: {
+        width: "100%",
+        height: 180,
+        resizeMode: "cover",
+        backgroundColor: "#000"
+    },
+    refreshButton: {
+        marginTop: 10,
+        marginBottom: 6,
+        backgroundColor: "#004a52",
+        paddingHorizontal: 14,
+        paddingVertical: 8,
+        borderRadius: 8
+    },
+    refreshText: {
+        color: "white",
+        fontWeight: "600"
+    },
+    imageError: {
+        color: "red",
+        marginHorizontal: 10,
+        marginTop: 8
     }
 });
