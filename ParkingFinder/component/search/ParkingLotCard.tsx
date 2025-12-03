@@ -35,10 +35,10 @@ const styles = StyleSheet.create({
     card: {
         flexDirection: "row",
         padding: 12,
-        borderWidth: 1,
+        borderWidth: 0,
         borderColor: "black",
         borderRadius: 8,
-        backgroundColor: "white",
+        backgroundColor: "#f5fbfc",
         marginBottom: 5,
     },
     iconContainer: {

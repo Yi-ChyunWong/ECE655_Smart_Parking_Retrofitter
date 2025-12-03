@@ -44,21 +44,24 @@ export default function SearchPage() {
 
     return (
         <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-            <View style={{ marginHorizontal: 12 }}>
-                <View style={styles.closeButton}>
-                    <Pressable>
-                        <Ionicons name="close" size={30} color="black" onPress={() => { router.back(); }} />
-                    </Pressable>
+            <View style={{ backgroundColor: "white", height: "100%" }}>
+                <View style={{ marginHorizontal: 12 }}>
+                    <View style={styles.closeButton}>
+                        <Pressable>
+                            <Ionicons name="close" size={30} color="black" onPress={() => { router.back(); }} />
+                        </Pressable>
+                    </View>
+                    <SearchBar value={searchText} onChangeText={setSearchText} />
+                    <FlatList
+                        style={styles.flatList}
+                        data={withDistance}
+                        keyExtractor={(item) => item.parkingLot.id}
+                        showsVerticalScrollIndicator={false}
+                        renderItem={({ item }) => (
+                            <ParkingLotCard parkingLot={item.parkingLot} distance={item.distance}  onPress={() => handleCardPress(item.parkingLot)}/>
+                        )}
+                    />
                 </View>
-                <SearchBar value={searchText} onChangeText={setSearchText} />
-                <FlatList
-                    style={styles.flatList}
-                    data={withDistance}
-                    keyExtractor={(item) => item.parkingLot.id}
-                    renderItem={({ item }) => (
-                        <ParkingLotCard parkingLot={item.parkingLot} distance={item.distance}  onPress={() => handleCardPress(item.parkingLot)}/>
-                    )}
-                />
             </View>
         </TouchableWithoutFeedback>
     )

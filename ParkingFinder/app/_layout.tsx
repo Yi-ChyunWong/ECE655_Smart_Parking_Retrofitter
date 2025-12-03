@@ -6,10 +6,10 @@ import { initializeParkingLots, resetParkingLots } from "@/utils/InitializeParki
 import { useEffect } from "react";
 import { SelectedParkingLotProvider } from "@/context/SelectedParkingLotContext";
 
-SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
     const REMOVE_ALL_PARKING_LOTS = true; 
+    
     useEffect(() => {
         if (REMOVE_ALL_PARKING_LOTS) {
             resetParkingLots();
@@ -28,8 +28,8 @@ export default function RootLayout() {
                                 options={{ headerShown: false }}
                             />
                             <Stack.Screen
-                                name="(parking-lot)/parking-lot-page"
-                                options={{ headerShown: true }}
+                                name="parking-lot-page"
+                                options={{ presentation: "modal", headerShown: false}}
                             />
                             <Stack.Screen
                                 name="search"

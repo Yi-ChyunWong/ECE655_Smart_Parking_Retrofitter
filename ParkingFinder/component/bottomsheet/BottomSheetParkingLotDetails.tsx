@@ -1,10 +1,14 @@
 import ParkingLotInfo from "@/utils/ParkingLotInfo";
 import { Ionicons } from "@expo/vector-icons";
-import { Text, StyleSheet, Pressable, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { WebView } from 'react-native-webview';
+
 
 interface BottomSheetParkingLotDetailsProps {
     parkingLot: ParkingLotInfo;
     distance: number;
+    handleDetailsPress?: () => void;
+    showImage: boolean;
 }
 
 type IoniconName = keyof typeof Ionicons.glyphMap;
@@ -19,11 +23,7 @@ function InfoRow({ icon, value} : { icon: IoniconName; value: string }) {
     );
 }
 
-export default function BottomSheetParkingLotDetails({ parkingLot, distance }: BottomSheetParkingLotDetailsProps) {
-    const handleDetailsPress = () => {
-        // Future implementation: Navigate to detailed parking lot page
-        console.log("Details pressed for:", parkingLot.name);
-    }
+export default function BottomSheetParkingLotDetails({ parkingLot, distance, handleDetailsPress, showImage }: BottomSheetParkingLotDetailsProps) {
     return (
         <>
             <Text style={styles.title}>{parkingLot.name}</Text>
@@ -35,10 +35,23 @@ export default function BottomSheetParkingLotDetails({ parkingLot, distance }: B
                 {" · "}
                 {parkingLot.country}
             </Text>
-            <Pressable onPress={handleDetailsPress} style={styles.detailsButton}>
-                <Ionicons name="information-circle-outline" size={24} color="#004a52" />
-                <Text style={styles.detailsText}>View Details</Text>
-            </Pressable>
+            {showImage && (
+                <View style={styles.webviewContainer}>
+                    <WebView
+                        source={{
+                            uri: `http://3.151.51.243:5000/parking/image_page/${parkingLot.id}`
+                        }}
+                        style={{ flex: 1 }}
+                        scrollEnabled={false}
+                    />
+                </View>
+            )}
+            {!showImage && (
+                <Pressable onPress={handleDetailsPress} style={styles.detailsButton}>
+                    <Ionicons name="information-circle-outline" size={24} color="#004a52" />
+                    <Text style={styles.detailsText}>View Details</Text>
+                </Pressable>
+            )}
             <InfoRow icon="car-sport-outline" value={`${parkingLot.vacancies} / ${parkingLot.capacity} spots`} />
             <InfoRow icon="location-outline" value={`${parkingLot.address}, ${parkingLot.city}, ${parkingLot.state} ${parkingLot.zipcode}`} />
             <InfoRow icon="pin-outline" value={`${parkingLot.latitude.toFixed(4)}, ${parkingLot.longitude.toFixed(4)}`} />
@@ -61,6 +74,14 @@ const styles = StyleSheet.create({
         fontSize: 24,
         marginTop: 10,
         color: "black",
+    },
+    webviewContainer: {
+        height: 300,
+        width: "100%",
+        borderRadius: 12,
+        overflow: "hidden",
+        marginTop: 50,
+        marginBottom: 50,
     },
     detailsButton: {
         flexDirection: "row",

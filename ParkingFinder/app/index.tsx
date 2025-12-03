@@ -124,6 +124,8 @@ export default function HomePage() {
                         <BottomSheetParkingLotDetails
                             parkingLot={selectedParkingLot}
                             distance={getDistanceInMiles(currLat, currLon, selectedParkingLot.latitude, selectedParkingLot.longitude)}
+                            handleDetailsPress={() => {router.push(`/parking-lot-page`)}}
+                            showImage={false}
                         />
                     </>
                 )}

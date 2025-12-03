@@ -53,15 +53,12 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
         }
     }, []);
 
-    if (isReady) {
-        SplashScreen.hideAsync();
-    } else {
-        return null;
-    }
+    if (!isReady) return null;
+
 
     return (
-    <LocationContext value={{ currLat, currLon, isReady }}>
+    <LocationContext.Provider value={{ currLat, currLon, isReady }}>
       {children}
-    </LocationContext>
+    </LocationContext.Provider>
   );
 }
