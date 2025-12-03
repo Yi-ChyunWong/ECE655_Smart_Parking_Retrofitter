@@ -2,9 +2,9 @@ import { View, FlatList, Keyboard, TouchableWithoutFeedback, Pressable, StyleShe
 import { Ionicons } from "@expo/vector-icons";
 import SearchBar from "@/component/search/SearchBar";
 import { router } from "expo-router";
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { useParkingLotContext } from "@/context/ParkingLotContext";
-import { LocationContext } from "@/context/LocationContext";
+import { useLocationContext } from "@/context/LocationContext";
 import { sortParkingLotsByDistance, getDistanceInMiles } from "@/utils/SortParkingLotByDistance";
 import ParkingLotCard from "@/component/search/ParkingLotCard";
 import ParkingLotInfo from "@/utils/ParkingLotInfo";
@@ -14,8 +14,8 @@ import { updateParkingLot } from "@/storage/ParkingLotsAsyncStore";
 export default function SearchPage() {
     const [searchText, setSearchText] = useState("");
     const { lots } = useParkingLotContext();
-    const { currLat, currLon } = useContext(LocationContext);
-    const {  setSelectedParkingLot } = useSelectedParkingLot();
+    const { currLat, currLon } = useLocationContext();
+    const { setSelectedParkingLot } = useSelectedParkingLot();
 
     const filteredLots = sortParkingLotsByDistance(
         lots.filter(lot =>

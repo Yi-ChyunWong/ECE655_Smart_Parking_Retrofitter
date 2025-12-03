@@ -1,6 +1,6 @@
 import * as Location from "expo-location";
 import * as SplashScreen from "expo-splash-screen";
-import { createContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 interface LocationContextType {
     currLat: number;
@@ -61,4 +61,12 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
       {children}
     </LocationContext.Provider>
   );
+}
+
+export function useLocationContext() {
+    const ctx = useContext(LocationContext);
+    if (!ctx) {
+        throw new Error("useLocationContext must be used inside a LocationProvider");
+    }
+    return ctx;
 }

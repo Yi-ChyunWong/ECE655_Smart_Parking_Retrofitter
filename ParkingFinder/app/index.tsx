@@ -1,8 +1,8 @@
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Pressable, StyleSheet, View, Text } from "react-native";
 import ParkingMapView from "@/component/map/ParkingMapView";
-import { useContext, useEffect, useRef, useState } from "react";
-import { LocationContext } from "@/context/LocationContext";
+import { useEffect, useRef, useState } from "react";
+import { useLocationContext } from "@/context/LocationContext";
 import MapView from "react-native-maps";
 import ParkingLotInfo from "@/utils/ParkingLotInfo";
 import { useParkingLotContext } from "@/context/ParkingLotContext";
@@ -17,7 +17,7 @@ import BottomSheetParkingLotDetails from "@/component/bottomsheet/BottomSheetPar
 import { updateParkingLot } from "@/storage/ParkingLotsAsyncStore";
 
 export default function HomePage() {
-    const { currLat, currLon } = useContext(LocationContext);
+    const { currLat, currLon } = useLocationContext();
     const { lots } = useParkingLotContext();
     const mapRef = useRef<MapView>(null!);
     const bottomSheetRef = useRef<MapBottomSheetRef>(null);
@@ -49,13 +49,6 @@ export default function HomePage() {
         } else {
             setSelectedParkingLot(lot);
         }
-        bottomSheetRef.current?.snapToIndex(1);
-        mapRef.current?.animateToRegion({
-            latitude: lot.latitude - 0.001,
-            longitude: lot.longitude,
-            latitudeDelta: 0.005,
-            longitudeDelta: 0.005,
-        });
     };
     
     const handleSnapChange = (index: number) => {
@@ -64,8 +57,17 @@ export default function HomePage() {
     };
 
     useEffect(() => {
-        bottomSheetRef.current?.snapToIndex(1);
+        if (selectedParkingLot) {
+            bottomSheetRef.current?.snapToIndex(1);
+            mapRef.current?.animateToRegion({
+                latitude: selectedParkingLot.latitude - 0.001,
+                longitude: selectedParkingLot.longitude,
+                latitudeDelta: 0.005,
+                longitudeDelta: 0.005,
+            });
+        }
     }, [selectedParkingLot]);
+
     
     return (
         <GestureHandlerRootView style={styles.overlayContainer}>
