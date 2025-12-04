@@ -1,10 +1,20 @@
-Smart Parking Retrofitter
-Description:
-The Smart Parking Retrofitter system is an all-in-one solution that provides the maintainers of parking lots a way to update parking lot capcaicity and availability information and for drivers to access that information on the go. By using a camera for parking space detection, it reduces the complexity of hardware installation as it requires only one installation location for the camera and processor unit per location, which is perfect for parking lots that have already been built.
+# Smart Parking Retrofitter
 
-How to run the project \
-Mobile App: 
-1. Install [Node.js](https://nodejs.org/en/download) on a host device (e.g. on a laptop).
-2. Download [Expo Go](https://expo.dev/go) on your mobile device.
-3. In the ``ParkingFinder`` directory, run ``npm install``, then run ``npm start``
-4. Scan the QR code with your mobile device to use the app.
+## Description
+The **Smart Parking Retrofitter** system is an all-in-one solution that allows parking lot maintainers to easily update parking lot capacity and availability information, and enables drivers to access that information on the go.
+
+By using a **single camera for multi-space parking detection**, the system minimizes installation complexity—requiring only **one camera + processor unit per location**, making it ideal for retrofitting **existing parking lots** without major structural changes.
+
+---
+
+## How to Run the Project
+
+### Mobile App
+1. Install **[Node.js](https://nodejs.org/en/download)** on a host device (e.g., laptop).
+2. Download **[Expo Go](https://expo.dev/go)** on your mobile device.
+3. In the `ParkingFinder` directory, run:
+    ```bash
+    npm install
+    npm start
+    ```
+4. Scan the QR code displayed in the terminal using the Expo Go app to launch the mobile app.
