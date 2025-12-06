@@ -29,7 +29,7 @@ By using a **single camera for multi-space parking detection**, the system minim
 ### ML Setup
 1. Draw and label rectangles with the help of the see_rectangles.py script, and store the in the same format under ML Code/real_data/parking_spaces.txt
 2. On the Pi, run capture_training_data.py, and verify you see all the garage_training_images in your folder
-3. At this point we can move off the py for faster training. Setup a venv again for python and install the packages listed in requirements.txt. 
+3. At this point we can move off the pi for faster training. Setup a venv again for python and install the packages listed in ML Code/requirements.txt. 
 4. Move the folder to this type of folder structure, where full frames contains the training data. 
  ![Folder Screenshot](screenshot.png)
 
