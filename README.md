@@ -25,6 +25,7 @@ By using a **single camera for multi-space parking detection**, the system minim
 3. Use capture_empty.py to set up the empty garage comparison. 
 4. Setup the ML model, reference the section on ML model ussage
 5. Run detection.py
+6. (Optional) If need be, setup cron to execute boot.sh upon bootup, as well as running restart in the bin file every 12 hours. 
 
 ### ML Setup
 1. Draw and label rectangles with the help of the see_rectangles.py script, and store the in the same format under ML Code/real_data/parking_spaces.txt
