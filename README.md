@@ -32,6 +32,8 @@ By using a **single camera for multi-space parking detection**, the system minim
 3. At this point we can move off the py for faster training. Setup a venv again for python and install the packages listed in requirements.txt. 
 4. Move the folder to this type of folder structure, where full frames contains the training data. 
  ![Folder Screenshot](screenshot.png)
+
+
 5. Run process_images.py to get the crops
 6. Run train.py. You should get a .pth model now, as well as validation performance.  
 7. Run model_conversion to get the ONNX version of the model, which can be used on the pi. 
