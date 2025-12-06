@@ -18,3 +18,16 @@ By using a **single camera for multi-space parking detection**, the system minim
     npm start
     ```
 4. Scan the QR code displayed in the terminal using the Expo Go app to launch the mobile app.
+
+### Pi Setup
+1. Setup a python venv, and install all the required pacakges using pip install: onnxruntime, cv2, picamera2
+2. Connect the camera to the Pi, use capture.py to test the pi being captured, and camera_config.py to get the max width of specfiic cam used. 
+3. Use capture_empty.py to set up the empty garage comparison. 
+4. Setup the ML model, reference the section on ML model ussage
+5. Run detection.py
+
+### ML Setup
+1. Draw and label rectangles with the help of the see_rectangles.py script, and store the in the same format under ML Code/real_data/parking_spaces.txt
+2. On the Pi, run capture_training_data.py, and verify you see all the garage_training_images in your folder
+3. Move the folder to this type of folder structure ![Folder Screenshot](), where full frames contains the training data. 
+4. 
