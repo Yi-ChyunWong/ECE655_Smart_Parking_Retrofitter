@@ -9,7 +9,7 @@ import csv
 save_dir = "/home/pi/garage_training_images"
 os.makedirs(save_dir, exist_ok=True)
 
-interval = 1
+interval = 10
 num_images = 1000  
 threshold = 50
 
